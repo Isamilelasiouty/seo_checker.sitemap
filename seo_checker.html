@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أداة فحص FAQ Schema — النسخة الكاملة</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+
+  :root {
+    --navy: #1a2744;
+    --navy-light: #243360;
+    --gold: #f0a500;
+    --gold-light: #ffc940;
+    --green: #00c853;
+    --red: #ff3d3d;
+    --blue: #2979ff;
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --border: #dde3f0;
+    --text: #1a2744;
+    --muted: #6b7a99;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    direction: rtl;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--navy);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 1.25rem;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    border-bottom: 3px solid var(--gold);
+  }
+  .header .icon { font-size: 1.4rem; }
+
+  .sub-header {
+    background: #fff;
+    text-align: center;
+    padding: 10px;
+    font-size: 0.92rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* INPUT AREA */
+  .input-section {
+    background: var(--navy);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 2px solid var(--gold);
+  }
+  .input-label {
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .input-label .dot { color: var(--gold); font-size: 1.2rem; }
+  .sitemap-input {
+    flex: 1;
+    padding: 10px 16px;
+    border-radius: 6px;
+    border: 2px solid var(--gold);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    color: var(--text);
+    direction: ltr;
+    background: #fff;
+  }
+  .sitemap-input:focus { border-color: var(--gold-light); box-shadow: 0 0 0 3px rgba(240,165,0,0.15); }
+  .btn-start {
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    padding: 10px 24px;
+    border-radius: 6px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .btn-start:hover { background: var(--gold-light); }
+  .btn-start:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    background: #e8ecf5;
+    height: 6px;
+    width: 100%;
+    display: none;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    width: 0%;
+    transition: width 0.3s;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: flex;
+    gap: 0;
+    background: #fff;
+    border-bottom: 2px solid var(--border);
+    display: none;
+  }
+  .stat-box {
+    flex: 1;
+    padding: 12px 16px;
+    text-align: center;
+    border-left: 1px solid var(--border);
+  }
+  .stat-box:last-child { border-left: none; }
+  .stat-num { font-size: 1.5rem; font-weight: 900; color: var(--navy); }
+  .stat-label { font-size: 0.75rem; color: var(--muted); }
+
+  /* TOOLBAR */
+  .toolbar {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--muted);
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+  .search-box {
+    margin-right: auto;
+    padding: 5px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.82rem;
+    outline: none;
+    direction: rtl;
+    width: 200px;
+  }
+  .export-btn {
+    padding: 5px 14px;
+    border-radius: 6px;
+    background: var(--green);
+    color: #fff;
+    border: none;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  /* TABLE */
+  .table-wrap {
+    overflow-x: auto;
+    padding: 0 0 40px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  thead tr {
+    background: var(--navy);
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  thead th {
+    padding: 11px 14px;
+    text-align: right;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  thead th:hover { background: var(--navy-light); }
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  tbody tr:hover { background: #f8faff; }
+  tbody td {
+    padding: 10px 14px;
+    vertical-align: middle;
+  }
+  .url-cell {
+    max-width: 280px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    direction: ltr;
+    text-align: left;
+  }
+  .url-cell a { color: var(--blue); text-decoration: none; font-size: 0.8rem; }
+  .url-cell a:hover { text-decoration: underline; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .badge-yes { background: #e6faf0; color: #00a040; }
+  .badge-no { background: #ffeaea; color: #cc0000; }
+  .badge-na { background: #f0f0f0; color: #888; }
+
+  .index-dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-left: 5px;
+  }
+  .dot-green { background: var(--green); }
+  .dot-red { background: var(--red); }
+  .dot-gray { background: #ccc; }
+
+  .h1-cell {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text);
+  }
+  .canonical-cell {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    direction: ltr;
+    text-align: left;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  /* STATUS messages */
+  .status-msg {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .spinner {
+    display: inline-block;
+    width: 28px; height: 28px;
+    border: 3px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-left: 10px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-box {
+    background: #fff3f3;
+    border: 1.5px solid #ffb3b3;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 20px;
+    color: #c00;
+    font-size: 0.9rem;
+    display: none;
+  }
+
+  /* Row number */
+  .row-num { color: var(--muted); font-size: 0.78rem; text-align: center; }
+
+  .faq-cell { text-align: center; }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-state .big-icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 1rem; }
+
+  /* Tooltip */
+  [title] { cursor: help; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="icon">🔍</span>
+  أداة فحص FAQ Schema — النسخة الكاملة
+</div>
+<div class="sub-header">تفحص جميع صفحات الموقع تلقائياً وتستكمل إذا انقطع الوقت</div>
+
+<div class="input-section">
+  <span class="input-label"><span class="dot">🗺️</span> رابط Sitemap</span>
+  <input type="url" class="sitemap-input" id="sitemapUrl"
+    placeholder="https://safaryti.com/sitemap.xml"
+    value="https://safaryti.com/sitemap.xml" />
+  <button class="btn-start" id="startBtn" onclick="startScan()">▶ ابدأ الفحص</button>
+</div>
+
+<div class="progress-bar-wrap" id="progressWrap">
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="stats-row" id="statsRow">
+  <div class="stat-box">
+    <div class="stat-num" id="statTotal">0</div>
+    <div class="stat-label">إجمالي الصفحات</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-num" id="statIndexed" style="color:var(--green)">0</div>
+    <div class="stat-label">Index</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-num" id="statNoIndex" style="color:var(--red)">0</div>
+    <div class="stat-label">NoIndex</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-num" id="statH1" style="color:var(--gold)">0</div>
+    <div class="stat-label">لديها H1</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-num" id="statCanonical" style="color:var(--blue)">0</div>
+    <div class="stat-label">لديها Canonical</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-num" id="statFaq" style="color:#9c27b0">0</div>
+    <div class="stat-label">FAQ Schema</div>
+  </div>
+</div>
+
+<div class="toolbar" id="toolbar">
+  <button class="filter-btn active" onclick="filterRows('all', this)">الكل</button>
+  <button class="filter-btn" onclick="filterRows('noindex', this)">NoIndex فقط</button>
+  <button class="filter-btn" onclick="filterRows('noh1', this)">بدون H1</button>
+  <button class="filter-btn" onclick="filterRows('faq', this)">لديها FAQ</button>
+  <button class="filter-btn" onclick="filterRows('canonical_mismatch', this)">Canonical مختلف</button>
+  <input type="text" class="search-box" id="searchBox" placeholder="🔍 ابحث في الروابط..." oninput="searchRows()">
+  <button class="export-btn" onclick="exportCSV()">⬇ تصدير CSV</button>
+</div>
+
+<div class="error-box" id="errorBox"></div>
+
+<div id="mainContent">
+  <div class="empty-state">
+    <div class="big-icon">🗺️</div>
+    <p>أدخل رابط Sitemap واضغط "ابدأ الفحص"</p>
+  </div>
+</div>
+
+<div class="table-wrap" id="tableWrap" style="display:none">
+  <table id="resultsTable">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>الرابط</th>
+        <th>H1</th>
+        <th>Canonical</th>
+        <th>Index</th>
+        <th>FAQ Schema</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<script>
+let allResults = [];
+let currentFilter = 'all';
+
+// ─── CORS Proxy ───────────────────────────────────────────
+const PROXY = 'https://api.allorigins.win/get?url=';
+
+async function fetchViaProxy(url) {
+  const res = await fetch(PROXY + encodeURIComponent(url));
+  if (!res.ok) throw new Error('فشل الاتصال');
+  const json = await res.json();
+  return json.contents;
+}
+
+// ─── Parse Sitemap XML ────────────────────────────────────
+function parseUrls(xmlText) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xmlText, 'text/xml');
+  const locs = [...doc.querySelectorAll('loc')];
+  return [...new Set(locs.map(l => l.textContent.trim()))];
+}
+
+// ─── Parse page HTML ──────────────────────────────────────
+function parsePage(html, pageUrl) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+
+  // H1
+  const h1El = doc.querySelector('h1');
+  const h1 = h1El ? h1El.textContent.trim().replace(/\s+/g, ' ') : null;
+
+  // Canonical
+  const canonEl = doc.querySelector('link[rel="canonical"]');
+  const canonical = canonEl ? canonEl.getAttribute('href') : null;
+
+  // Index / NoIndex
+  let isIndex = true; // default assume indexed
+  const robotsMeta = doc.querySelector('meta[name="robots"], meta[name="googlebot"]');
+  if (robotsMeta) {
+    const content = (robotsMeta.getAttribute('content') || '').toLowerCase();
+    if (content.includes('noindex')) isIndex = false;
+  }
+
+  // FAQ Schema
+  let hasFaq = false;
+  const scripts = doc.querySelectorAll('script[type="application/ld+json"]');
+  for (const s of scripts) {
+    try {
+      const json = JSON.parse(s.textContent);
+      const checkFaq = (obj) => {
+        if (!obj) return false;
+        if (obj['@type'] === 'FAQPage') return true;
+        if (Array.isArray(obj['@graph'])) return obj['@graph'].some(g => g['@type'] === 'FAQPage');
+        return false;
+      };
+      if (checkFaq(json)) { hasFaq = true; break; }
+    } catch(e) {}
+  }
+
+  return { h1, canonical, isIndex, hasFaq };
+}
+
+// ─── MAIN SCAN ────────────────────────────────────────────
+async function startScan() {
+  const url = document.getElementById('sitemapUrl').value.trim();
+  if (!url) { showError('الرجاء إدخال رابط Sitemap'); return; }
+
+  allResults = [];
+  document.getElementById('startBtn').disabled = true;
+  document.getElementById('mainContent').innerHTML = '<div class="status-msg"><span class="spinner"></span> جاري تحميل Sitemap...</div>';
+  document.getElementById('tableWrap').style.display = 'none';
+  document.getElementById('statsRow').style.display = 'none';
+  document.getElementById('toolbar').style.display = 'none';
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('progressWrap').style.display = 'block';
+  setProgress(0);
+
+  let urls = [];
+  try {
+    const xml = await fetchViaProxy(url);
+    urls = parseUrls(xml);
+  } catch(e) {
+    showError('فشل تحميل Sitemap: ' + e.message);
+    document.getElementById('startBtn').disabled = false;
+    return;
+  }
+
+  if (urls.length === 0) {
+    showError('لم يتم العثور على روابط في الـ Sitemap');
+    document.getElementById('startBtn').disabled = false;
+    return;
+  }
+
+  document.getElementById('mainContent').innerHTML = '';
+  document.getElementById('tableWrap').style.display = 'block';
+  document.getElementById('statsRow').style.display = 'flex';
+  document.getElementById('toolbar').style.display = 'flex';
+  document.getElementById('tableBody').innerHTML = '';
+  updateStats();
+
+  for (let i = 0; i < urls.length; i++) {
+    const pageUrl = urls[i];
+    setProgress(((i + 1) / urls.length) * 100);
+    document.getElementById('mainContent').innerHTML = `<div class="status-msg"><span class="spinner"></span> فحص صفحة ${i+1} من ${urls.length}</div>`;
+
+    let result = { url: pageUrl, h1: null, canonical: null, isIndex: null, hasFaq: false, error: false };
+    try {
+      const html = await fetchViaProxy(pageUrl);
+      const parsed = parsePage(html, pageUrl);
+      result = { ...result, ...parsed };
+    } catch(e) {
+      result.error = true;
+    }
+
+    allResults.push(result);
+    appendRow(result, i + 1);
+    updateStats();
+
+    // small delay to avoid hammering
+    await delay(120);
+  }
+
+  document.getElementById('mainContent').innerHTML = '';
+  setProgress(100);
+  document.getElementById('startBtn').disabled = false;
+  setTimeout(() => { document.getElementById('progressWrap').style.display = 'none'; }, 800);
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function setProgress(pct) {
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ─── Append row ───────────────────────────────────────────
+function appendRow(r, idx) {
+  const tbody = document.getElementById('tableBody');
+  const tr = document.createElement('tr');
+  tr.dataset.url = r.url;
+  tr.dataset.h1 = r.h1 || '';
+  tr.dataset.index = r.isIndex === false ? 'noindex' : 'index';
+  tr.dataset.faq = r.hasFaq ? '1' : '0';
+  tr.dataset.canonical = r.canonical || '';
+
+  const canonicalMismatch = r.canonical && r.canonical !== r.url;
+
+  tr.innerHTML = `
+    <td class="row-num">${idx}</td>
+    <td class="url-cell"><a href="${r.url}" target="_blank" title="${r.url}">${r.url}</a></td>
+    <td class="h1-cell" title="${r.h1 || ''}">${
+      r.error ? '<span class="badge badge-na">خطأ</span>'
+      : r.h1 ? r.h1
+      : '<span class="badge badge-no">لا يوجد</span>'
+    }</td>
+    <td class="canonical-cell" title="${r.canonical || ''}">${
+      r.error ? '—'
+      : r.canonical
+        ? `<span style="color:${canonicalMismatch ? 'var(--red)' : 'var(--green)'}" title="${r.canonical}">${shortUrl(r.canonical)}</span>`
+        : '<span class="badge badge-no">لا يوجد</span>'
+    }</td>
+    <td style="text-align:center">${
+      r.error ? '<span class="badge badge-na">—</span>'
+      : r.isIndex === false
+        ? '<span class="badge badge-no"><span class="index-dot dot-red"></span>NoIndex</span>'
+        : '<span class="badge badge-yes"><span class="index-dot dot-green"></span>Index</span>'
+    }</td>
+    <td class="faq-cell">${
+      r.error ? '—'
+      : r.hasFaq
+        ? '<span class="badge" style="background:#f3e5ff;color:#7b1fa2">✓ نعم</span>'
+        : '<span class="badge badge-na">لا</span>'
+    }</td>
+  `;
+  tbody.appendChild(tr);
+  applyFilter(tr);
+}
+
+function shortUrl(url) {
+  try {
+    const u = new URL(url);
+    return (u.pathname + u.search).substring(0, 30) || '/';
+  } catch { return url.substring(0, 30); }
+}
+
+// ─── Stats ────────────────────────────────────────────────
+function updateStats() {
+  const total = allResults.length;
+  const indexed = allResults.filter(r => r.isIndex !== false && !r.error).length;
+  const noindex = allResults.filter(r => r.isIndex === false).length;
+  const h1 = allResults.filter(r => r.h1).length;
+  const can = allResults.filter(r => r.canonical).length;
+  const faq = allResults.filter(r => r.hasFaq).length;
+
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statIndexed').textContent = indexed;
+  document.getElementById('statNoIndex').textContent = noindex;
+  document.getElementById('statH1').textContent = h1;
+  document.getElementById('statCanonical').textContent = can;
+  document.getElementById('statFaq').textContent = faq;
+}
+
+// ─── Filter ───────────────────────────────────────────────
+function filterRows(type, btn) {
+  currentFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('#tableBody tr').forEach(tr => applyFilter(tr));
+}
+
+function applyFilter(tr) {
+  const search = (document.getElementById('searchBox')?.value || '').toLowerCase();
+  const url = tr.dataset.url?.toLowerCase() || '';
+  const matchSearch = !search || url.includes(search);
+
+  let matchFilter = true;
+  if (currentFilter === 'noindex') matchFilter = tr.dataset.index === 'noindex';
+  else if (currentFilter === 'noh1') matchFilter = !tr.dataset.h1;
+  else if (currentFilter === 'faq') matchFilter = tr.dataset.faq === '1';
+  else if (currentFilter === 'canonical_mismatch') {
+    const can = tr.dataset.canonical;
+    matchFilter = can && can !== tr.dataset.url;
+  }
+
+  tr.style.display = (matchSearch && matchFilter) ? '' : 'none';
+}
+
+function searchRows() {
+  document.querySelectorAll('#tableBody tr').forEach(tr => applyFilter(tr));
+}
+
+// ─── Export CSV ───────────────────────────────────────────
+function exportCSV() {
+  const headers = ['#', 'URL', 'H1', 'Canonical', 'Index', 'FAQ Schema'];
+  const rows = allResults.map((r, i) => [
+    i+1,
+    r.url,
+    r.h1 || '',
+    r.canonical || '',
+    r.error ? 'خطأ' : (r.isIndex === false ? 'NoIndex' : 'Index'),
+    r.hasFaq ? 'نعم' : 'لا'
+  ]);
+  const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'seo_report.csv';
+  a.click();
+}
+
+// ─── Error ────────────────────────────────────────────────
+function showError(msg) {
+  const box = document.getElementById('errorBox');
+  box.textContent = '⚠️ ' + msg;
+  box.style.display = 'block';
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('mainContent').innerHTML = '';
+}
+</script>
+</body>
+</html>
